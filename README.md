@@ -11,7 +11,7 @@ Archibus/
 ├── frontend/   React + TypeScript + Tailwind (Vite)
 ├── database/   Oracle SQL and PL/SQL scripts
 ├── deploy/     Nginx and systemd configs (Phase 10)
-└── docs/       Notes and diagrams
+└── docs/       Notes for each phase
 ```
 
 ## Status
@@ -21,5 +21,24 @@ Archibus/
 - [x] Phase 3: Spring Boot foundation, JWT authentication, Department API
 - [x] Phase 4: Building, Floor and Room APIs (`docs/phase4-location-apis.md`)
 - [x] Phase 5: Asset APIs with the `ADD_ASSET` procedure (`docs/phase5-assets.md`)
+- [x] Phase 6: React frontend for login, dashboard and the five master pages (`docs/phase6-frontend.md`)
 
 Code has not been compiled or run against Oracle yet.
+
+## Frontend (`frontend/`)
+
+Requires Node.js 20 or later.
+
+```
+cd frontend
+copy .env.example .env.local      (set VITE_API_BASE_URL if the API is not on http://localhost:8080/api)
+npm install
+npm run dev                       (http://localhost:5173)
+npm run build                     (type check + production build into dist/)
+```
+
+Pages: login, dashboard, departments, buildings, floors, rooms, assets. Details in `docs/phase6-frontend.md`.
+
+## Backend (`backend/`)
+
+See `backend/README.md` for environment variables, the package layout and the API list.
