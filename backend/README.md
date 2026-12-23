@@ -62,12 +62,25 @@ An unsupported `sort` property returns 400.
 | GET | `/api/assignments/{id}` | |
 | POST | `/api/assignments` | calls `ASSIGN_ASSET`. Body `{assetId, employeeId, assignedDate?, notes?}`. 409 if the asset is not AVAILABLE, 400 if the employee is not active |
 | POST | `/api/assignments/{id}/return` | calls `RETURN_ASSET`. Optional body `{returnDate?}`. 409 if already returned |
+| GET | `/api/maintenance-requests` | `buildingId`, `roomId`, `assetId`, `priority`, `status`, `q` (number, title, description); sort: requestId, requestNo, title, priority, status, createdAt, resolvedAt, building.buildingCode, building.name, room.roomNumber, asset.assetCode, requestedBy.fullName |
+| GET | `/api/maintenance-requests/{id}` | |
+| POST | `/api/maintenance-requests` | body `{title, description?, buildingId, roomId?, assetId?, requestedById, priority?}`. Number `MR-yyyy-nnnn` from `SEQ_REQUEST_NO`; status OPEN; 400 if room or asset is not in the building, asset retired or requester inactive |
+| PUT | `/api/maintenance-requests/{id}` | OPEN: all fields. IN_PROGRESS: title, description, priority only (409 if location, asset or requester change). RESOLVED / CLOSED: 409 |
+| POST | `/api/maintenance-requests/{id}/close` | OPEN or RESOLVED only (409 otherwise) |
+| GET | `/api/work-orders` | `requestId`, `status`, `technicianId`, `q`; sort: workOrderId, woNumber, status, scheduledDate, completionDate, cost, createdAt, request.requestNo, assignedTo.fullName |
+| GET | `/api/work-orders/{id}` | |
+| POST | `/api/work-orders` | calls `CREATE_WORK_ORDER`. Body `{requestId, assignedToId, workDescription, scheduledDate?}`. 409 if the request is not OPEN or already has a work order |
+| PUT | `/api/work-orders/{id}` | body `{assignedToId, workDescription, scheduledDate?}`; PENDING or IN_PROGRESS only |
+| POST | `/api/work-orders/{id}/start` | PENDING to IN_PROGRESS. ADMIN, MANAGER, or the assigned TECHNICIAN |
+| POST | `/api/work-orders/{id}/complete` | calls `COMPLETE_WORK_ORDER`. Body `{cost}` (actual cost). ADMIN, MANAGER, or the assigned TECHNICIAN |
+
+Maintenance requests and work orders have no DELETE: their history is preserved.
 
 There is no PUT or DELETE for assignments: history is preserved.
 Employees have a single `fullName` (the table has one `full_name` column).
 
 Asset updates: `PUT` takes the same fields plus optional `status`. Only AVAILABLE and RETIRED can be switched by hand (409 otherwise).
-ASSIGNED is set by `ASSIGN_ASSET` and back to AVAILABLE by `RETURN_ASSET`; UNDER_MAINTENANCE is set by the work order procedure in a later phase.
+ASSIGNED is set by `ASSIGN_ASSET` and back to AVAILABLE by `RETURN_ASSET`; UNDER_MAINTENANCE is set by `CREATE_WORK_ORDER` and released by `COMPLETE_WORK_ORDER`.
 
 Enum values: `roomType` OFFICE, MEETING, LAB, STORAGE, SERVER, OTHER.
 Room `status` AVAILABLE, OCCUPIED, MAINTENANCE, UNAVAILABLE.
@@ -76,8 +89,9 @@ Asset `status` AVAILABLE, ASSIGNED, UNDER_MAINTENANCE, RETIRED.
 
 ## Calling PL/SQL procedures
 
-`AssetProcedureRepository` calls `ADD_ASSET`, and `AssignmentProcedureRepository` calls `ASSIGN_ASSET` and
-`RETURN_ASSET`, with Spring's `SimpleJdbcCall`. The call runs on the same
+`AssetProcedureRepository` calls `ADD_ASSET`, `AssignmentProcedureRepository` calls `ASSIGN_ASSET` and
+`RETURN_ASSET`, and `MaintenanceProcedureRepository` calls `CREATE_WORK_ORDER`, `COMPLETE_WORK_ORDER` and
+`LOG_ACTIVITY`, all with Spring's `SimpleJdbcCall`. The call runs on the same
 connection and transaction as the JPA work; the procedure never commits, Spring does.
 Procedure errors (`ORA-20001` to `ORA-20032`) are converted to HTTP 400 / 404 / 409 by
 `OracleProcedureErrors`. Later phases call the other procedures the same way.

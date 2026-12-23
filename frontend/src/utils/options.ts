@@ -2,6 +2,8 @@ import type { AssetCategory, AssetStatus } from '../types/asset';
 import type { AssignmentStatus } from '../types/assignment';
 import type { BadgeTone, Option } from '../types/common';
 import type { EmployeeStatus } from '../types/employee';
+import type { Priority, RequestStatus } from '../types/maintenance';
+import type { WorkOrderStatus } from '../types/workOrder';
 import type { RoomStatus, RoomType } from '../types/room';
 
 /** Dropdown values must match the enums in the backend (and the Oracle check constraints). */
@@ -49,6 +51,27 @@ export const ASSIGNMENT_STATUSES: Option[] = [
   { value: 'RETURNED', label: 'Returned' },
 ];
 
+export const PRIORITIES: Option[] = [
+  { value: 'LOW', label: 'Low' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'HIGH', label: 'High' },
+  { value: 'CRITICAL', label: 'Critical' },
+];
+
+export const REQUEST_STATUSES: Option[] = [
+  { value: 'OPEN', label: 'Open' },
+  { value: 'IN_PROGRESS', label: 'In progress' },
+  { value: 'RESOLVED', label: 'Resolved' },
+  { value: 'CLOSED', label: 'Closed' },
+];
+
+/** CANCELLED exists in the database but nothing sets it yet, so it is not offered as a filter. */
+export const WORK_ORDER_STATUSES: Option[] = [
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'IN_PROGRESS', label: 'In progress' },
+  { value: 'COMPLETED', label: 'Completed' },
+];
+
 export function labelOf(options: Option[], value: string): string {
   return options.find((option) => option.value === value)?.label ?? value;
 }
@@ -66,6 +89,32 @@ export const ASSET_STATUS_TONE: Record<AssetStatus, BadgeTone> = {
   UNDER_MAINTENANCE: 'amber',
   RETIRED: 'slate',
 };
+
+export const PRIORITY_TONE: Record<Priority, BadgeTone> = {
+  LOW: 'slate',
+  MEDIUM: 'blue',
+  HIGH: 'amber',
+  CRITICAL: 'red',
+};
+
+export const REQUEST_STATUS_TONE: Record<RequestStatus, BadgeTone> = {
+  OPEN: 'blue',
+  IN_PROGRESS: 'amber',
+  RESOLVED: 'green',
+  CLOSED: 'slate',
+};
+
+export const WORK_ORDER_STATUS_TONE: Record<WorkOrderStatus, BadgeTone> = {
+  PENDING: 'amber',
+  IN_PROGRESS: 'blue',
+  COMPLETED: 'green',
+  CANCELLED: 'red',
+};
+
+export const priorityLabel = (value: Priority): string => labelOf(PRIORITIES, value);
+export const requestStatusLabel = (value: RequestStatus): string => labelOf(REQUEST_STATUSES, value);
+export const workOrderStatusLabel = (value: WorkOrderStatus): string =>
+  value === 'CANCELLED' ? 'Cancelled' : labelOf(WORK_ORDER_STATUSES, value);
 
 export const EMPLOYEE_STATUS_TONE: Record<EmployeeStatus, BadgeTone> = {
   ACTIVE: 'green',

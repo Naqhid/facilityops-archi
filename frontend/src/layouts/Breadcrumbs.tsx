@@ -5,7 +5,10 @@ import { NAV_ITEMS } from '../routes/navigation';
 /** Home > Section > Page, derived from the navigation config and the current path. */
 export default function Breadcrumbs() {
   const { pathname } = useLocation();
-  const current = NAV_ITEMS.find((item) => item.path === pathname);
+  const exact = NAV_ITEMS.find((item) => item.path === pathname);
+  // A details page such as /work-orders/12 belongs to the list page /work-orders.
+  const parent = exact ?? NAV_ITEMS.find((item) => item.path !== '/' && pathname.startsWith(`${item.path}/`));
+  const current = parent;
   if (!current) return null;
 
   return (
@@ -27,9 +30,25 @@ export default function Breadcrumbs() {
         <li aria-hidden="true">
           <ChevronRight className="h-4 w-4 text-slate-300" />
         </li>
-        <li aria-current="page" className="truncate font-medium text-slate-900">
-          {current.label}
-        </li>
+        {exact ? (
+          <li aria-current="page" className="truncate font-medium text-slate-900">
+            {current.label}
+          </li>
+        ) : (
+          <>
+            <li>
+              <Link to={current.path} className="hover:text-slate-900">
+                {current.label}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight className="h-4 w-4 text-slate-300" />
+            </li>
+            <li aria-current="page" className="font-medium text-slate-900">
+              Details
+            </li>
+          </>
+        )}
       </ol>
     </nav>
   );

@@ -3,6 +3,7 @@ import { buildingApi } from '../api/buildings';
 import { departmentApi } from '../api/departments';
 import { employeeApi } from '../api/employees';
 import { floorApi } from '../api/floors';
+import { maintenanceRequestApi } from '../api/maintenanceRequests';
 import { roomApi } from '../api/rooms';
 import type { Option } from '../types/common';
 import { useLoad } from './useLoad';
@@ -55,6 +56,36 @@ export function useAssetOptions(status = '') {
         .list({ page: 0, size: LOOKUP_SIZE, status, sort: ['assetCode,asc'] })
         .then((page) => page.content.map((a) => ({ value: String(a.assetId), label: `${a.assetCode} - ${a.name}` }))),
     [status],
+  );
+  return { options: result.data ?? [], loading: result.loading, error: result.error };
+}
+
+/** Assets of one building, without retired ones. Empty until a building is chosen. */
+export function useBuildingAssetOptions(buildingId: string) {
+  const result = useLoad<Option[]>(
+    () =>
+      buildingId
+        ? assetApi
+            .list({ page: 0, size: LOOKUP_SIZE, buildingId, sort: ['assetCode,asc'] })
+            .then((page) =>
+              page.content
+                .filter((a) => a.status !== 'RETIRED')
+                .map((a) => ({ value: String(a.assetId), label: `${a.assetCode} - ${a.name}` })),
+            )
+        : Promise.resolve([]),
+    [buildingId],
+  );
+  return { options: result.data ?? [], loading: result.loading, error: result.error };
+}
+
+/** OPEN maintenance requests: the ones a work order can still be created for. */
+export function useOpenRequestOptions() {
+  const result = useLoad<Option[]>(
+    () =>
+      maintenanceRequestApi
+        .list({ page: 0, size: LOOKUP_SIZE, status: 'OPEN', sort: ['createdAt,desc'] })
+        .then((page) => page.content.map((r) => ({ value: String(r.requestId), label: `${r.requestNo} - ${r.title}` }))),
+    [],
   );
   return { options: result.data ?? [], loading: result.loading, error: result.error };
 }

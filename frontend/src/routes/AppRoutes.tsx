@@ -4,6 +4,9 @@ import AssetsPage from '../pages/AssetsPage';
 import AssetAssignmentsPage from '../pages/AssetAssignmentsPage';
 import AssignmentHistoryPage from '../pages/AssignmentHistoryPage';
 import EmployeesPage from '../pages/EmployeesPage';
+import MaintenanceRequestsPage from '../pages/MaintenanceRequestsPage';
+import WorkOrderDetailPage from '../pages/WorkOrderDetailPage';
+import WorkOrdersPage from '../pages/WorkOrdersPage';
 import BuildingsPage from '../pages/BuildingsPage';
 import DashboardPage from '../pages/DashboardPage';
 import DepartmentsPage from '../pages/DepartmentsPage';
@@ -29,6 +32,9 @@ export default function AppRoutes() {
           <Route path="assets" element={<AssetsPage />} />
           <Route path="assignments" element={<AssetAssignmentsPage />} />
           <Route path="assignment-history" element={<AssignmentHistoryPage />} />
+          <Route path="maintenance-requests" element={<MaintenanceRequestsPage />} />
+          <Route path="work-orders" element={<WorkOrdersPage />} />
+          <Route path="work-orders/:id" element={<WorkOrderDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

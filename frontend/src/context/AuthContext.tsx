@@ -10,6 +10,8 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   /** ADMIN and MANAGER may create, edit and delete (matches the backend @PreAuthorize rules). */
   canWrite: boolean;
+  /** ADMIN, MANAGER and TECHNICIAN may start and complete work orders (technicians: their own only). */
+  canWork: boolean;
   /** True after the server rejected the token; the login page shows a hint. */
   sessionExpired: boolean;
   login: (username: string, password: string) => Promise<void>;
@@ -65,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session.user,
       isAuthenticated: session.token !== null && session.user !== null,
       canWrite: session.user?.role === 'ADMIN' || session.user?.role === 'MANAGER',
+      canWork:
+        session.user?.role === 'ADMIN' || session.user?.role === 'MANAGER' || session.user?.role === 'TECHNICIAN',
       sessionExpired,
       login,
       logout,

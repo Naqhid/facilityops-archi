@@ -1,6 +1,7 @@
 import {
   ArrowRightLeft,
   Building2,
+  ClipboardList,
   DoorOpen,
   History,
   Layers,
@@ -8,6 +9,7 @@ import {
   Network,
   Package,
   Users,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -30,6 +32,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Assets', path: '/assets', icon: Package, group: 'Assets' },
   { label: 'Asset Assignment', path: '/assignments', icon: ArrowRightLeft, group: 'Assets' },
   { label: 'Assignment History', path: '/assignment-history', icon: History, group: 'Assets' },
+  { label: 'Maintenance Requests', path: '/maintenance-requests', icon: Wrench, group: 'Maintenance' },
+  { label: 'Work Orders', path: '/work-orders', icon: ClipboardList, group: 'Maintenance' },
 ];
 
 export const NAV_GROUPS: string[] = Array.from(new Set(NAV_ITEMS.map((item) => item.group)));
