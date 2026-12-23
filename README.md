@@ -22,6 +22,7 @@ Archibus/
 - [x] Phase 4: Building, Floor and Room APIs (`docs/phase4-location-apis.md`)
 - [x] Phase 5: Asset APIs with the `ADD_ASSET` procedure (`docs/phase5-assets.md`)
 - [x] Phase 6: React frontend for login, dashboard and the five master pages (`docs/phase6-frontend.md`)
+- [x] Phase 7: Employees, asset assignment and assignment history, backend and frontend (`docs/phase7-employees-assignments.md`)
 
 Code has not been compiled or run against Oracle yet.
 
@@ -37,7 +38,8 @@ npm run dev                       (http://localhost:5173)
 npm run build                     (type check + production build into dist/)
 ```
 
-Pages: login, dashboard, departments, buildings, floors, rooms, assets. Details in `docs/phase6-frontend.md`.
+Pages: login, dashboard, departments, employees, buildings, floors, rooms, assets, asset assignment,
+assignment history. Details in `docs/phase6-frontend.md` and `docs/phase7-employees-assignments.md`.
 
 ## Backend (`backend/`)
 

@@ -1,5 +1,7 @@
 import type { AssetCategory, AssetStatus } from '../types/asset';
+import type { AssignmentStatus } from '../types/assignment';
 import type { BadgeTone, Option } from '../types/common';
+import type { EmployeeStatus } from '../types/employee';
 import type { RoomStatus, RoomType } from '../types/room';
 
 /** Dropdown values must match the enums in the backend (and the Oracle check constraints). */
@@ -37,6 +39,16 @@ export const ASSET_STATUSES: Option[] = [
   { value: 'RETIRED', label: 'Retired' },
 ];
 
+export const EMPLOYEE_STATUSES: Option[] = [
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'INACTIVE', label: 'Inactive' },
+];
+
+export const ASSIGNMENT_STATUSES: Option[] = [
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'RETURNED', label: 'Returned' },
+];
+
 export function labelOf(options: Option[], value: string): string {
   return options.find((option) => option.value === value)?.label ?? value;
 }
@@ -54,6 +66,19 @@ export const ASSET_STATUS_TONE: Record<AssetStatus, BadgeTone> = {
   UNDER_MAINTENANCE: 'amber',
   RETIRED: 'slate',
 };
+
+export const EMPLOYEE_STATUS_TONE: Record<EmployeeStatus, BadgeTone> = {
+  ACTIVE: 'green',
+  INACTIVE: 'slate',
+};
+
+export const ASSIGNMENT_STATUS_TONE: Record<AssignmentStatus, BadgeTone> = {
+  ACTIVE: 'green',
+  RETURNED: 'slate',
+};
+
+export const employeeStatusLabel = (value: EmployeeStatus): string => labelOf(EMPLOYEE_STATUSES, value);
+export const assignmentStatusLabel = (value: AssignmentStatus): string => labelOf(ASSIGNMENT_STATUSES, value);
 
 export const roomTypeLabel = (value: RoomType): string => labelOf(ROOM_TYPES, value);
 export const roomStatusLabel = (value: RoomStatus): string => labelOf(ROOM_STATUSES, value);

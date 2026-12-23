@@ -1,6 +1,9 @@
 import { Route, Routes } from 'react-router-dom';
 import AppLayout from '../layouts/AppLayout';
 import AssetsPage from '../pages/AssetsPage';
+import AssetAssignmentsPage from '../pages/AssetAssignmentsPage';
+import AssignmentHistoryPage from '../pages/AssignmentHistoryPage';
+import EmployeesPage from '../pages/EmployeesPage';
 import BuildingsPage from '../pages/BuildingsPage';
 import DashboardPage from '../pages/DashboardPage';
 import DepartmentsPage from '../pages/DepartmentsPage';
@@ -22,7 +25,10 @@ export default function AppRoutes() {
           <Route path="buildings" element={<BuildingsPage />} />
           <Route path="floors" element={<FloorsPage />} />
           <Route path="rooms" element={<RoomsPage />} />
+          <Route path="employees" element={<EmployeesPage />} />
           <Route path="assets" element={<AssetsPage />} />
+          <Route path="assignments" element={<AssetAssignmentsPage />} />
+          <Route path="assignment-history" element={<AssignmentHistoryPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

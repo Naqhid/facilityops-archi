@@ -55,9 +55,19 @@ An unsupported `sort` property returns 400.
 | GET | `/api/assets` | `buildingId`, `roomId`, `category`, `status`, `q` (code, name, description); sort: assetId, assetCode, name, category, status, purchaseDate, cost, createdAt, building.buildingCode, building.name, room.roomNumber |
 | GET / PUT / DELETE | `/api/assets/{id}` | DELETE returns 409 while assignment history or maintenance requests exist |
 | POST | `/api/assets` | calls the `ADD_ASSET` stored procedure. Body `{assetCode, name, category, description?, purchaseDate?, cost, buildingId, roomId?}`. New assets are AVAILABLE. 409 duplicate code, 400 room not in building, 404 unknown building |
+| GET | `/api/employees` | `departmentId`, `status`, `q` (code, name, email, designation, department); sort: employeeId, employeeCode, fullName, email, designation, status, createdAt, department.deptCode, department.name |
+| GET / PUT / DELETE | `/api/employees/{id}` | DELETE returns 409 while assignment history, maintenance requests, work orders or a user account exist. Setting INACTIVE returns 409 while the employee holds assets |
+| POST | `/api/employees` | body `{employeeCode, fullName, email, phone?, departmentId, designation, status?}`; 409 on duplicate code or email |
+| GET | `/api/assignments` | `employeeId`, `assetId`, `status` (ACTIVE or RETURNED), `q`; sort: assignmentId, assignedDate, returnDate, createdAt, asset.assetCode, asset.name, employee.employeeCode, employee.fullName |
+| GET | `/api/assignments/{id}` | |
+| POST | `/api/assignments` | calls `ASSIGN_ASSET`. Body `{assetId, employeeId, assignedDate?, notes?}`. 409 if the asset is not AVAILABLE, 400 if the employee is not active |
+| POST | `/api/assignments/{id}/return` | calls `RETURN_ASSET`. Optional body `{returnDate?}`. 409 if already returned |
+
+There is no PUT or DELETE for assignments: history is preserved.
+Employees have a single `fullName` (the table has one `full_name` column).
 
 Asset updates: `PUT` takes the same fields plus optional `status`. Only AVAILABLE and RETIRED can be switched by hand (409 otherwise).
-ASSIGNED and UNDER_MAINTENANCE are set by the assignment and work order procedures in later phases.
+ASSIGNED is set by `ASSIGN_ASSET` and back to AVAILABLE by `RETURN_ASSET`; UNDER_MAINTENANCE is set by the work order procedure in a later phase.
 
 Enum values: `roomType` OFFICE, MEETING, LAB, STORAGE, SERVER, OTHER.
 Room `status` AVAILABLE, OCCUPIED, MAINTENANCE, UNAVAILABLE.
@@ -66,7 +76,8 @@ Asset `status` AVAILABLE, ASSIGNED, UNDER_MAINTENANCE, RETIRED.
 
 ## Calling PL/SQL procedures
 
-`AssetProcedureRepository` calls `ADD_ASSET` with Spring's `SimpleJdbcCall`. The call runs on the same
+`AssetProcedureRepository` calls `ADD_ASSET`, and `AssignmentProcedureRepository` calls `ASSIGN_ASSET` and
+`RETURN_ASSET`, with Spring's `SimpleJdbcCall`. The call runs on the same
 connection and transaction as the JPA work; the procedure never commits, Spring does.
 Procedure errors (`ORA-20001` to `ORA-20032`) are converted to HTTP 400 / 404 / 409 by
 `OracleProcedureErrors`. Later phases call the other procedures the same way.

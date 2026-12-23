@@ -1,4 +1,7 @@
+import { assetApi } from '../api/assets';
 import { buildingApi } from '../api/buildings';
+import { departmentApi } from '../api/departments';
+import { employeeApi } from '../api/employees';
 import { floorApi } from '../api/floors';
 import { roomApi } from '../api/rooms';
 import type { Option } from '../types/common';
@@ -17,6 +20,41 @@ export function useBuildingOptions() {
         .list({ page: 0, size: LOOKUP_SIZE, sort: ['name,asc'] })
         .then((page) => page.content.map((b) => ({ value: String(b.buildingId), label: `${b.buildingCode} - ${b.name}` }))),
     [],
+  );
+  return { options: result.data ?? [], loading: result.loading, error: result.error };
+}
+
+export function useDepartmentOptions() {
+  const result = useLoad<Option[]>(
+    () =>
+      departmentApi
+        .list({ page: 0, size: LOOKUP_SIZE, sort: ['name,asc'] })
+        .then((page) => page.content.map((d) => ({ value: String(d.departmentId), label: `${d.deptCode} - ${d.name}` }))),
+    [],
+  );
+  return { options: result.data ?? [], loading: result.loading, error: result.error };
+}
+
+/** Employees for a dropdown. Pass 'ACTIVE' to list only active employees (needed when assigning assets). */
+export function useEmployeeOptions(status = '') {
+  const result = useLoad<Option[]>(
+    () =>
+      employeeApi
+        .list({ page: 0, size: LOOKUP_SIZE, status, sort: ['fullName,asc'] })
+        .then((page) => page.content.map((e) => ({ value: String(e.employeeId), label: `${e.employeeCode} - ${e.fullName}` }))),
+    [status],
+  );
+  return { options: result.data ?? [], loading: result.loading, error: result.error };
+}
+
+/** Assets for a dropdown. Pass 'AVAILABLE' to list only assets that can be assigned. */
+export function useAssetOptions(status = '') {
+  const result = useLoad<Option[]>(
+    () =>
+      assetApi
+        .list({ page: 0, size: LOOKUP_SIZE, status, sort: ['assetCode,asc'] })
+        .then((page) => page.content.map((a) => ({ value: String(a.assetId), label: `${a.assetCode} - ${a.name}` }))),
+    [status],
   );
   return { options: result.data ?? [], loading: result.loading, error: result.error };
 }
