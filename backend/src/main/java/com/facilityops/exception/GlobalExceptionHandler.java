@@ -1,10 +1,13 @@
 package com.facilityops.exception;
 
 import com.facilityops.common.ApiError;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.mapping.PropertyReferenceException;
@@ -12,6 +15,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -93,6 +97,29 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ex.getBindingResult().getFieldErrors()
                 .forEach(fe -> errors.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
         return ResponseEntity.badRequest().body(ApiError.validation(path(request), errors));
+    }
+
+    /** Names the offending field, and lists allowed values when an enum value is wrong. */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        String message = "Malformed or unreadable request body";
+        if (ex.getCause() instanceof InvalidFormatException invalid && invalid.getTargetType() != null) {
+            String field = "value";
+            if (!invalid.getPath().isEmpty()) {
+                String name = invalid.getPath().get(invalid.getPath().size() - 1).getFieldName();
+                if (name != null) {
+                    field = name;
+                }
+            }
+            message = "Invalid value for '" + field + "'";
+            if (invalid.getTargetType().isEnum()) {
+                message += ". Allowed values: " + Arrays.stream(invalid.getTargetType().getEnumConstants())
+                        .map(Object::toString).collect(Collectors.joining(", "));
+            }
+        }
+        return new ResponseEntity<>(ApiError.of(HttpStatus.BAD_REQUEST, message, path(request)),
+                headers, HttpStatus.BAD_REQUEST);
     }
 
     @Override

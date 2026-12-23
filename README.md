@@ -17,3 +17,8 @@ Archibus/
 ## Status
 
 - [x] Phase 1: Project structure and environment setup
+- [x] Phase 2: Oracle schema, sample data and PL/SQL (`database/`, `docs/phase2-database.md`)
+- [x] Phase 3: Spring Boot foundation, JWT authentication, Department API
+- [x] Phase 4: Building, Floor and Room APIs (`docs/phase4-location-apis.md`)
+
+Code has not been compiled or run against Oracle yet.
