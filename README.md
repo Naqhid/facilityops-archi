@@ -1,0 +1,19 @@
+# FacilityOps
+
+Facility and asset management system (portfolio project).
+React + TypeScript + Tailwind, Spring Boot (Java 17), Oracle SQL/PL/SQL.
+
+## Structure
+
+```
+Archibus/
+├── backend/    Spring Boot REST API (Maven)
+├── frontend/   React + TypeScript + Tailwind (Vite)
+├── database/   Oracle SQL and PL/SQL scripts
+├── deploy/     Nginx and systemd configs (Phase 10)
+└── docs/       Notes and diagrams
+```
+
+## Status
+
+- [x] Phase 1: Project structure and environment setup

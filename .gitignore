@@ -1,0 +1,20 @@
+# Secrets
+.env
+*.env.local
+application-local.properties
+
+# Java / Maven
+backend/target/
+*.class
+*.jar
+*.log
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
