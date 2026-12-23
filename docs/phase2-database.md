@@ -24,7 +24,7 @@ Every foreign key uses the default `ON DELETE` behaviour (restrict). Deleting a 
 | BUILDINGS | Top of the location hierarchy | unique `building_code` |
 | FLOORS | Floors of a building | unique `(building_id, floor_number)` |
 | ROOMS | Rooms on a floor | unique `(floor_id, room_number)`; type and status lists; `capacity >= 0` |
-| ASSETS | Physical items | unique `asset_code`; category and status lists; `cost >= 0`; FK building (required), FK room (optional) |
+| ASSETS | Physical items (`description` column added in Phase 5) | unique `asset_code`; category and status lists; `cost >= 0`; FK building (required), FK room (optional) |
 | ASSET_ASSIGNMENTS | One row per assignment, so history is kept | `return_date >= assigned_date`; `return_date IS NULL` means active |
 | MAINTENANCE_REQUESTS | Problems reported by employees | unique `request_no`; priority and status lists |
 | WORK_ORDERS | Work done for a request | unique `wo_number`; unique `request_id` (one work order per request); a COMPLETED order must have `completion_date` and `cost` |

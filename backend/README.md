@@ -52,9 +52,24 @@ An unsupported `sort` property returns 400.
 | GET | `/api/rooms` | `buildingId`, `floorId`, `roomType`, `status`, `q`; sort: roomId, roomNumber, roomType, capacity, status, createdAt, floor.floorNumber, floor.building.buildingCode, floor.building.name |
 | GET / PUT / DELETE | `/api/rooms/{id}` | DELETE returns 409 while assets or maintenance requests reference the room |
 | POST | `/api/rooms` | body `{floorId, roomNumber, roomType, capacity, status?}`; 409 if the number exists on that floor |
+| GET | `/api/assets` | `buildingId`, `roomId`, `category`, `status`, `q` (code, name, description); sort: assetId, assetCode, name, category, status, purchaseDate, cost, createdAt, building.buildingCode, building.name, room.roomNumber |
+| GET / PUT / DELETE | `/api/assets/{id}` | DELETE returns 409 while assignment history or maintenance requests exist |
+| POST | `/api/assets` | calls the `ADD_ASSET` stored procedure. Body `{assetCode, name, category, description?, purchaseDate?, cost, buildingId, roomId?}`. New assets are AVAILABLE. 409 duplicate code, 400 room not in building, 404 unknown building |
+
+Asset updates: `PUT` takes the same fields plus optional `status`. Only AVAILABLE and RETIRED can be switched by hand (409 otherwise).
+ASSIGNED and UNDER_MAINTENANCE are set by the assignment and work order procedures in later phases.
 
 Enum values: `roomType` OFFICE, MEETING, LAB, STORAGE, SERVER, OTHER.
-`status` AVAILABLE, OCCUPIED, MAINTENANCE, UNAVAILABLE.
+Room `status` AVAILABLE, OCCUPIED, MAINTENANCE, UNAVAILABLE.
+Asset `category` IT_EQUIPMENT, FURNITURE, HVAC, ELECTRICAL, PLUMBING, VEHICLE, SAFETY, OTHER.
+Asset `status` AVAILABLE, ASSIGNED, UNDER_MAINTENANCE, RETIRED.
+
+## Calling PL/SQL procedures
+
+`AssetProcedureRepository` calls `ADD_ASSET` with Spring's `SimpleJdbcCall`. The call runs on the same
+connection and transaction as the JPA work; the procedure never commits, Spring does.
+Procedure errors (`ORA-20001` to `ORA-20032`) are converted to HTTP 400 / 404 / 409 by
+`OracleProcedureErrors`. Later phases call the other procedures the same way.
 
 Errors always have the shape
 `{ timestamp, status, error, message, path, fieldErrors? }`.

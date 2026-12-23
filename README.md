@@ -20,5 +20,6 @@ Archibus/
 - [x] Phase 2: Oracle schema, sample data and PL/SQL (`database/`, `docs/phase2-database.md`)
 - [x] Phase 3: Spring Boot foundation, JWT authentication, Department API
 - [x] Phase 4: Building, Floor and Room APIs (`docs/phase4-location-apis.md`)
+- [x] Phase 5: Asset APIs with the `ADD_ASSET` procedure (`docs/phase5-assets.md`)
 
 Code has not been compiled or run against Oracle yet.

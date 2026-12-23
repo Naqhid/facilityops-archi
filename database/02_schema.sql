@@ -144,6 +144,7 @@ CREATE TABLE assets (
     asset_code     VARCHAR2(30)   NOT NULL,
     name           VARCHAR2(150)  NOT NULL,
     category       VARCHAR2(30)   NOT NULL,
+    description    VARCHAR2(1000),
     purchase_date  DATE,
     cost           NUMBER(12,2)   DEFAULT 0 NOT NULL,
     status         VARCHAR2(20)   DEFAULT 'AVAILABLE' NOT NULL,
