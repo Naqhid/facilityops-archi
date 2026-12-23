@@ -1,0 +1,49 @@
+# Example Nginx configuration for FacilityOps under the subpath /facilityops/.
+# Copy the two `location` blocks into the existing `server { ... }` block of your site.
+# Replace the placeholders; no address or secret is stored in this file.
+#
+#   <FRONTEND_ROOT>   directory that CONTAINS the folder "facilityops", for example /var/www
+#                     The built files (the contents of frontend/dist) go to <FRONTEND_ROOT>/facilityops/
+#   127.0.0.1:8080    where the Spring Boot backend listens (same server)
+
+# --- Frontend (React, built with base "/facilityops/") --------------------------------------------------
+
+# /facilityops without the slash goes to /facilityops/
+location = /facilityops {
+    return 301 /facilityops/;
+}
+
+location /facilityops/ {
+    root <FRONTEND_ROOT>;
+
+    # Real files (JavaScript, CSS, images) are served as they are. Any other path, such as a refresh on
+    # /facilityops/work-orders/12, falls back to index.html so React Router can handle it.
+    try_files $uri $uri/ /facilityops/index.html;
+}
+
+# Vite puts a content hash in the names of files under assets/, so they can be cached for a long time.
+location /facilityops/assets/ {
+    root <FRONTEND_ROOT>;
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+}
+
+# index.html must never be cached, otherwise users keep an old build that points to deleted asset files.
+location = /facilityops/index.html {
+    root <FRONTEND_ROOT>;
+    add_header Cache-Control "no-store";
+}
+
+# --- Backend API (Spring Boot) --------------------------------------------------------------------------
+
+# The browser calls /facilityops-api/api/... (VITE_API_BASE_URL). The trailing slash on proxy_pass makes
+# Nginx replace the /facilityops-api/ prefix, so the backend receives /api/... as it expects.
+location /facilityops-api/ {
+    proxy_pass http://127.0.0.1:8080/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 60s;
+}

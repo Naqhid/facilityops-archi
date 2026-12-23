@@ -5,7 +5,8 @@ import AppRoutes from './routes/AppRoutes';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    // basename must match `base` in vite.config.ts (without the trailing slash).
+    <BrowserRouter basename="/facilityops">
       <ToastProvider>
         <AuthProvider>
           <AppRoutes />
