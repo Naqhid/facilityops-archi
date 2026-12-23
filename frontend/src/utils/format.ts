@@ -39,6 +39,10 @@ export function formatCurrency(value: number): string {
   return currency.format(value);
 }
 
+export function formatNumber(value: number): string {
+  return value.toLocaleString('en-IN');
+}
+
 /** Today as yyyy-MM-dd in the user's timezone (for <input type="date" max=...>). */
 export function todayIso(): string {
   const now = new Date();

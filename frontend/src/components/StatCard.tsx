@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Spinner } from './States';
 
-export type StatColor = 'violet' | 'indigo' | 'sky' | 'emerald' | 'amber';
+export type StatColor = 'violet' | 'indigo' | 'sky' | 'emerald' | 'amber' | 'rose' | 'cyan';
 
 // Full class names so Tailwind can detect them.
 const TILES: Record<StatColor, string> = {
@@ -11,6 +11,8 @@ const TILES: Record<StatColor, string> = {
   sky: 'bg-sky-100 text-sky-600',
   emerald: 'bg-emerald-100 text-emerald-600',
   amber: 'bg-amber-100 text-amber-600',
+  rose: 'bg-rose-100 text-rose-600',
+  cyan: 'bg-cyan-100 text-cyan-600',
 };
 
 interface Props {

@@ -5,6 +5,11 @@ import AssetAssignmentsPage from '../pages/AssetAssignmentsPage';
 import AssignmentHistoryPage from '../pages/AssignmentHistoryPage';
 import EmployeesPage from '../pages/EmployeesPage';
 import MaintenanceRequestsPage from '../pages/MaintenanceRequestsPage';
+import AssetAssignmentReportPage from '../pages/reports/AssetAssignmentReportPage';
+import AssetRegisterReportPage from '../pages/reports/AssetRegisterReportPage';
+import BuildingSummaryReportPage from '../pages/reports/BuildingSummaryReportPage';
+import MaintenanceRequestReportPage from '../pages/reports/MaintenanceRequestReportPage';
+import WorkOrderReportPage from '../pages/reports/WorkOrderReportPage';
 import WorkOrderDetailPage from '../pages/WorkOrderDetailPage';
 import WorkOrdersPage from '../pages/WorkOrdersPage';
 import BuildingsPage from '../pages/BuildingsPage';
@@ -35,6 +40,11 @@ export default function AppRoutes() {
           <Route path="maintenance-requests" element={<MaintenanceRequestsPage />} />
           <Route path="work-orders" element={<WorkOrdersPage />} />
           <Route path="work-orders/:id" element={<WorkOrderDetailPage />} />
+          <Route path="reports/asset-register" element={<AssetRegisterReportPage />} />
+          <Route path="reports/asset-assignments" element={<AssetAssignmentReportPage />} />
+          <Route path="reports/maintenance-requests" element={<MaintenanceRequestReportPage />} />
+          <Route path="reports/work-orders" element={<WorkOrderReportPage />} />
+          <Route path="reports/building-summary" element={<BuildingSummaryReportPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

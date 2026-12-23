@@ -2,7 +2,7 @@ import type { ListQuery, PageResponse } from '../types/common';
 import client from './client';
 
 /** Drops empty filters so they are not sent as "buildingId=". */
-function cleanParams(query: ListQuery): Record<string, unknown> {
+export function cleanParams(query: Record<string, unknown>): Record<string, unknown> {
   const params: Record<string, unknown> = {};
   Object.entries(query).forEach(([key, value]) => {
     if (value === undefined || value === '') return;

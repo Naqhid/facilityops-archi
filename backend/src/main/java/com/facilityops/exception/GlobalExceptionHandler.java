@@ -95,7 +95,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
-                .forEach(fe -> errors.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
+                // A binding failure (for example an unknown enum value in a query parameter) has a technical
+                // default message that names Java classes, so a plain message is returned instead.
+                .forEach(fe -> errors.putIfAbsent(fe.getField(),
+                        fe.isBindingFailure() ? "Invalid value" : fe.getDefaultMessage()));
         return ResponseEntity.badRequest().body(ApiError.validation(path(request), errors));
     }
 

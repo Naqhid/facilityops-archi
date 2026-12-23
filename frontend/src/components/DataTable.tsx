@@ -23,8 +23,8 @@ interface Props<T> {
   onRetry: () => void;
   sort: SortState;
   onSort: (field: string) => void;
-  /** Row action buttons, rendered in the last column. */
-  actions: (row: T) => ReactNode;
+  /** Row action buttons, rendered in the last column. Leave out for read-only tables such as reports. */
+  actions?: (row: T) => ReactNode;
   emptyTitle: string;
   emptyMessage: string;
   emptyAction?: ReactNode;
@@ -99,9 +99,11 @@ export default function DataTable<T>({
                   </th>
                 );
               })}
-              <th scope="col" className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Actions
-              </th>
+              {actions && (
+                <th scope="col" className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Actions
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
@@ -112,7 +114,7 @@ export default function DataTable<T>({
                     {column.render(row)}
                   </td>
                 ))}
-                <td className="whitespace-nowrap px-4 py-3">{actions(row)}</td>
+                {actions && <td className="whitespace-nowrap px-4 py-3">{actions(row)}</td>}
               </tr>
             ))}
           </tbody>

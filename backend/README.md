@@ -27,6 +27,7 @@ java -jar target/facilityops-backend-0.1.0.jar
 | `config` | Security and startup configuration |
 | `exception` | Domain exceptions and the global error handler |
 | `common` | Shared response types |
+| `export` | CSV, Excel (.xlsx) and PDF writers for the reports (no external library) |
 
 ## API
 
@@ -75,6 +76,20 @@ An unsupported `sort` property returns 400.
 | POST | `/api/work-orders/{id}/complete` | calls `COMPLETE_WORK_ORDER`. Body `{cost}` (actual cost). ADMIN, MANAGER, or the assigned TECHNICIAN |
 
 Maintenance requests and work orders have no DELETE: their history is preserved.
+
+### Dashboard and reports (read-only, any signed-in user)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/dashboard` | `months` (1 to 24, default 12). Totals, grouped counts for the charts, monthly activity, recent activity |
+| GET | `/api/reports/asset-register` | `buildingId`, `category`, `assetStatus`, `from`, `to` (purchase date) |
+| GET | `/api/reports/asset-assignments` | `buildingId`, `category`, `assignmentStatus`, `from`, `to` (assignment date) |
+| GET | `/api/reports/maintenance-requests` | `buildingId`, `category`, `priority`, `requestStatus`, `from`, `to` (reported date) |
+| GET | `/api/reports/work-orders` | `buildingId`, `category`, `priority`, `workOrderStatus`, `from`, `to` (creation date) |
+| GET | `/api/reports/building-summary` | `buildingId` |
+| GET | `/api/reports/{report}/export` | `format=csv\|xlsx\|pdf` plus the report's filters. Up to 5000 rows |
+
+Reports take `page` and `size` and return `{content, page, size, totalElements, totalPages, summary}`; `summary` covers the whole filtered result. Dates are `yyyy-MM-dd` and inclusive. Details: `docs/phase9-dashboard-reports.md`.
 
 There is no PUT or DELETE for assignments: history is preserved.
 Employees have a single `fullName` (the table has one `full_name` column).

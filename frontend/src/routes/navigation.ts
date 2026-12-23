@@ -1,9 +1,14 @@
 import {
   ArrowRightLeft,
+  BarChart3,
   Building2,
+  ClipboardCheck,
   ClipboardList,
   DoorOpen,
+  FileSpreadsheet,
+  FileText,
   History,
+  Landmark,
   Layers,
   LayoutDashboard,
   Network,
@@ -34,6 +39,11 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Assignment History', path: '/assignment-history', icon: History, group: 'Assets' },
   { label: 'Maintenance Requests', path: '/maintenance-requests', icon: Wrench, group: 'Maintenance' },
   { label: 'Work Orders', path: '/work-orders', icon: ClipboardList, group: 'Maintenance' },
+  { label: 'Asset Register', path: '/reports/asset-register', icon: FileSpreadsheet, group: 'Reports' },
+  { label: 'Assignment Report', path: '/reports/asset-assignments', icon: FileText, group: 'Reports' },
+  { label: 'Request Report', path: '/reports/maintenance-requests', icon: ClipboardCheck, group: 'Reports' },
+  { label: 'Work Order Report', path: '/reports/work-orders', icon: BarChart3, group: 'Reports' },
+  { label: 'Building Summary', path: '/reports/building-summary', icon: Landmark, group: 'Reports' },
 ];
 
 export const NAV_GROUPS: string[] = Array.from(new Set(NAV_ITEMS.map((item) => item.group)));
