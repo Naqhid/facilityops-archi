@@ -1,37 +1,38 @@
 # Example Nginx configuration for FacilityOps under the subpath /facilityops/.
-# Copy the two `location` blocks into the existing `server { ... }` block of your site.
-# Replace the placeholders; no address or secret is stored in this file.
+# Copy the `location` blocks into the existing `server { ... }` block of your site.
 #
-#   <FRONTEND_ROOT>   directory that CONTAINS the folder "facilityops", for example /var/www
-#                     The built files (the contents of frontend/dist) go to <FRONTEND_ROOT>/facilityops/
-#   127.0.0.1:8080    where the Spring Boot backend listens (same server)
+# Assumed layout on the server (change the paths below if yours differs):
+#   /var/www/facilityops/frontend/dist/   the production build: the output of `npm run build` in frontend/
+#   127.0.0.1:8080                        where the Spring Boot backend listens (same server)
+#
+# No server address, password or secret is stored in this file.
 
 # --- Frontend (React, built with base "/facilityops/") --------------------------------------------------
 
-# /facilityops without the slash goes to /facilityops/
+# /facilityops without the trailing slash goes to /facilityops/
 location = /facilityops {
     return 301 /facilityops/;
 }
 
+# Real files are served as they are. Any other path, such as a refresh on /facilityops/work-orders/12,
+# falls back to index.html so React Router can handle it.
 location /facilityops/ {
-    root <FRONTEND_ROOT>;
-
-    # Real files (JavaScript, CSS, images) are served as they are. Any other path, such as a refresh on
-    # /facilityops/work-orders/12, falls back to index.html so React Router can handle it.
+    alias /var/www/facilityops/frontend/dist/;
     try_files $uri $uri/ /facilityops/index.html;
 }
 
 # Vite puts a content hash in the names of files under assets/, so they can be cached for a long time.
 location /facilityops/assets/ {
-    root <FRONTEND_ROOT>;
+    alias /var/www/facilityops/frontend/dist/assets/;
     expires 1y;
     add_header Cache-Control "public, immutable";
     try_files $uri =404;
 }
 
 # index.html must never be cached, otherwise users keep an old build that points to deleted asset files.
+# This exact-match location also serves the try_files fallback above.
 location = /facilityops/index.html {
-    root <FRONTEND_ROOT>;
+    alias /var/www/facilityops/frontend/dist/index.html;
     add_header Cache-Control "no-store";
 }
 
